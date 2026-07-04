@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Knee Rehab RL+ Serial Dashboard</title>
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <div class="brand-lockup">
+            <div class="brand-mark" aria-hidden="true">
+              <div class="joint-orbit"></div>
+              <div class="joint-line"></div>
+              <div class="joint-dot"></div>
+            </div>
+            <div>
+              <p class="eyebrow">micro:bit + MotionBit S8</p>
+              <h1>KNEE REHAB <span>RL+</span></h1>
+              <p class="subtitle">Smart knee rehabilitation dashboard with live serial biofeedback, ROM tracking, and safety supervision.</p>
+            </div>
+          </div>
+
+          <div class="hero-badges" aria-label="Rehab qualities">
+            <span>Closed-Loop</span>
+            <span>Safe</span>
+            <span>Adaptive</span>
+            <span>Home Rehab</span>
+          </div>
+
+          <div class="hero-actions">
+            <label class="select-label">
+              Baud
+              <select id="baudRate">
+                <option value="115200" selected>115200</option>
+                <option value="9600">9600</option>
+                <option value="57600">57600</option>
+              </select>
+            </label>
+            <button id="connectBtn" class="button primary">Connect Device</button>
+            <button id="demoBtn" class="button ghost">Demo Mode</button>
+          </div>
+        </div>
+
+        <figure class="hero-media">
+          <img src="./generated-hero.png" alt="Photoreal smart knee rehabilitation brace with electronics module">
+          <figcaption>Smart brace prototype visual</figcaption>
+          <div class="floating-card rom-float">
+            <span>Live ROM</span>
+            <strong id="heroRomValue">90&deg;</strong>
+          </div>
+          <div class="floating-card safety-float">
+            <span>Safety</span>
+            <strong>Ready</strong>
+          </div>
+        </figure>
+      </header>
+
+      <section class="feature-strip" aria-label="Core capabilities">
+        <article>
+          <span class="feature-icon brain"></span>
+          <strong>Adaptive RL</strong>
+          <small>Smart coaching</small>
+        </article>
+        <article>
+          <span class="feature-icon gauge"></span>
+          <strong>ROM Tracking</strong>
+          <small>Servo angle live</small>
+        </article>
+        <article>
+          <span class="feature-icon shield"></span>
+          <strong>Pain-Aware</strong>
+          <small>Safety gate</small>
+        </article>
+        <article>
+          <span class="feature-icon pulse"></span>
+          <strong>Biofeedback</strong>
+          <small>Acceleration stream</small>
+        </article>
+        <article>
+          <span class="feature-icon bars"></span>
+          <strong>Analytics</strong>
+          <small>Session summary</small>
+        </article>
+      </section>
+
+      <section class="rehab-gallery" aria-label="Rehab visual workflow">
+        <article class="photo-card large">
+          <img
+            src="./generated-clinic.png"
+            alt="Physiotherapy knee rehabilitation session with smart brace"
+            loading="lazy">
+          <div>
+            <p class="eyebrow">Guided Rehab</p>
+            <h2>Live Session Workflow</h2>
+            <p>Patient movement, clinician feedback, and device telemetry in one training loop.</p>
+          </div>
+        </article>
+        <article class="photo-card">
+          <img
+            src="./generated-electronics.png"
+            alt="Microcontroller board with servo and knee rehab sensor wiring"
+            loading="lazy">
+          <div>
+            <p class="eyebrow">Sensor Board</p>
+            <h2>Servo + Serial</h2>
+            <p>Reads acceleration and servo angle from the device stream.</p>
+          </div>
+        </article>
+        <article class="photo-card">
+          <img
+            src="./generated-hero.png"
+            alt="Smart knee rehabilitation brace prototype"
+            loading="lazy">
+          <div>
+            <p class="eyebrow">Support Fit</p>
+            <h2>Brace Workflow</h2>
+            <p>Fit, calibrate, train, log symptoms, and review progress.</p>
+          </div>
+        </article>
+      </section>
+
+      <main class="dashboard">
+        <aside class="sidebar">
+          <div class="status-card">
+            <div class="status-topline">
+              <span id="connectionDot" class="dot offline"></span>
+              <span id="connectionLabel">Disconnected</span>
+            </div>
+            <p id="lastLine" class="last-line">Waiting for serial data...</p>
+          </div>
+
+          <nav class="flow-nav" aria-label="Rehab workflow">
+            <button class="active" data-section="connect">
+              <span>1</span>
+              Connect
+            </button>
+            <button data-section="baseline">
+              <span>2</span>
+              Baseline
+            </button>
+            <button data-section="session">
+              <span>3</span>
+              Live Session
+            </button>
+            <button data-section="safety">
+              <span>4</span>
+              Safety
+            </button>
+            <button data-section="summary">
+              <span>5</span>
+              Summary
+            </button>
+          </nav>
+
+          <section class="panel compact" id="connect">
+            <h2>Connect Device</h2>
+            <p class="muted">Use Chrome or Edge, then choose the micro:bit serial port.</p>
+            <div class="device-photo">
+              <img src="./generated-hero.png" alt="Smart knee brace device concept">
+              <span>USB Serial Ready</span>
+            </div>
+            <div class="connection-meter">
+              <span>Signal</span>
+              <strong id="signalText">Idle</strong>
+            </div>
+          </section>
+        </aside>
+
+        <section class="main-grid">
+          <section class="panel live-panel" id="session">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Live Training Session</p>
+                <h2>Knee Flexion Monitor</h2>
+              </div>
+              <div class="session-actions">
+                <button id="startSessionBtn" class="button small primary">Start</button>
+                <button id="resetSessionBtn" class="button small ghost">Reset</button>
+              </div>
+            </div>
+
+            <div class="clinical-band">
+              <span>Device Fit <strong>Secure</strong></span>
+              <span>Baseline <strong>0-120&deg;</strong></span>
+              <span>Stop Button <strong>Ready</strong></span>
+            </div>
+
+            <div class="rom-layout">
+              <div class="gauge-card">
+                <div id="romGauge" class="semigauge" style="--angle: 90deg">
+                  <div class="gauge-needle" aria-hidden="true"></div>
+                  <div class="semigauge-value">
+                    <strong id="servoValue">90</strong>
+                    <span>degrees</span>
+                  </div>
+                </div>
+                <div class="gauge-scale">
+                  <span>0&deg; Extension</span>
+                  <span>180&deg; Flexion</span>
+                </div>
+              </div>
+
+              <div class="metrics-stack">
+                <div class="metric-card highlight">
+                  <span>ROM Target</span>
+                  <strong id="targetValue">90&deg;</strong>
+                  <small id="romStatus">Hold steady near target</small>
+                </div>
+                <div class="metric-card">
+                  <span>Rep</span>
+                  <strong id="repValue">0</strong>
+                  <small>Completed cycles</small>
+                </div>
+                <div class="metric-card">
+                  <span>Quality</span>
+                  <strong id="qualityValue">Good</strong>
+                  <small id="qualityHint">Smooth movement</small>
+                </div>
+                <div class="metric-card">
+                  <span>Session Time</span>
+                  <strong id="timeValue">00:00</strong>
+                  <small>Active tracking</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="coach-card">
+              <div class="coach-avatar">AI</div>
+              <div>
+                <strong>AI Coach</strong>
+                <p id="coachText">Connect the device to begin live coaching.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel telemetry-panel" id="baseline">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Accelerometer</p>
+                <h2>Motion Biofeedback</h2>
+              </div>
+              <span id="sampleRateText" class="pill">0 Hz</span>
+            </div>
+
+            <div class="axis-grid">
+              <div class="axis-card x">
+                <span>X</span>
+                <strong id="xValue">0</strong>
+              </div>
+              <div class="axis-card y">
+                <span>Y</span>
+                <strong id="yValue">0</strong>
+              </div>
+              <div class="axis-card z">
+                <span>Z</span>
+                <strong id="zValue">0</strong>
+              </div>
+              <div class="axis-card strength">
+                <span>Strength</span>
+                <strong id="strengthValue">0</strong>
+              </div>
+            </div>
+
+            <canvas id="motionChart" height="150" aria-label="Live acceleration chart"></canvas>
+          </section>
+
+          <section class="panel safety-panel" id="safety">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Safety Supervisor</p>
+                <h2 id="safetyTitle">Safe to Start</h2>
+              </div>
+              <span id="safetyBadge" class="safety-badge safe">Safe</span>
+            </div>
+
+            <div class="check-list">
+              <div class="check-item pass" id="streamCheck">
+                <span></span>
+                <div>
+                  <strong>Serial Stream</strong>
+                  <small>Waiting for stable data</small>
+                </div>
+              </div>
+              <div class="check-item pass" id="rangeCheck">
+                <span></span>
+                <div>
+                  <strong>Range Limit</strong>
+                  <small>Servo within 0-180 degrees</small>
+                </div>
+              </div>
+              <div class="check-item pass" id="motionCheck">
+                <span></span>
+                <div>
+                  <strong>Motion Load</strong>
+                  <small>Acceleration within safe zone</small>
+                </div>
+              </div>
+              <div class="check-item pass" id="painCheck">
+                <span></span>
+                <div>
+                  <strong>Pain Threshold</strong>
+                  <small>Configured at 6 / 10</small>
+                </div>
+              </div>
+            </div>
+
+            <label class="pain-slider">
+              <span>Pain Score (0-10)</span>
+              <strong id="painValue">2</strong>
+              <input id="painInput" type="range" min="0" max="10" value="2">
+            </label>
+          </section>
+
+          <section class="panel analytics-panel" id="summary">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Session Analytics</p>
+                <h2>Progress & Clinician View</h2>
+              </div>
+              <span id="scoreValue" class="score">84</span>
+            </div>
+
+            <div class="analytics-grid">
+              <div class="mini-stat">
+                <span>Best ROM</span>
+                <strong id="bestRomValue">90&deg;</strong>
+              </div>
+              <div class="mini-stat">
+                <span>Avg Strength</span>
+                <strong id="avgStrengthValue">0</strong>
+              </div>
+              <div class="mini-stat">
+                <span>Stability</span>
+                <strong id="stabilityValue">--</strong>
+              </div>
+            </div>
+
+            <canvas id="romChart" height="130" aria-label="ROM trend chart"></canvas>
+          </section>
+
+          <section class="panel log-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Serial Monitor</p>
+                <h2>Incoming Data</h2>
+              </div>
+              <button id="clearLogBtn" class="button small ghost">Clear</button>
+            </div>
+            <pre id="serialLog" class="serial-log">No serial data yet.</pre>
+          </section>
+        </section>
+      </main>
+
+      <footer class="source-note">
+        Visual assets are photoreal prototype images generated for this app, with no brand logos or watermarks.
+      </footer>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
